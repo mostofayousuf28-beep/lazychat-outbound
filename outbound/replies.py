@@ -115,6 +115,9 @@ def run(store: BaseStore, cfg: dict, days: int = 4) -> None:
             by_domain.setdefault(d, l)
     seen = {r["detail"] for r in store.logs() if r.get("event") in ("reply_seen",)}
 
+    if not (os.environ.get("GMAIL_ADDRESS") and os.environ.get("GMAIL_APP_PASSWORD")):
+        print("GMAIL_ADDRESS / GMAIL_APP_PASSWORD not set yet — skipping reply check")
+        return
     imap = imaplib.IMAP4_SSL("imap.gmail.com")
     imap.login(os.environ["GMAIL_ADDRESS"], os.environ["GMAIL_APP_PASSWORD"].replace(" ", ""))
     try:

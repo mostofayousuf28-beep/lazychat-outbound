@@ -148,6 +148,9 @@ def run(store: BaseStore, cfg: dict, now: datetime | None = None) -> None:
         return
 
     sender = None
+    if not dry and not (os.environ.get("GMAIL_ADDRESS") and os.environ.get("GMAIL_APP_PASSWORD")):
+        print("GMAIL_ADDRESS / GMAIL_APP_PASSWORD not set — nothing sent")
+        return
     if not dry:
         sender = GmailSender(os.environ["GMAIL_ADDRESS"], os.environ["GMAIL_APP_PASSWORD"])
     sent = 0
