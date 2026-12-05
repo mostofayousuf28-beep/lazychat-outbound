@@ -93,7 +93,8 @@ def test_price_line_by_market():
 
 
 def test_checks_block_bad_emails():
-    cfg = load_config()  # postal address still TODO
+    cfg = load_config()
+    cfg["sender"]["postal_address"] = "TODO: address"
     l = lead(personal_line="")
     e = compose(l, 1, cfg)
     e["body"] += "\nSee https://lazychat.io"
@@ -296,14 +297,14 @@ def test_import_research(tmp_path, monkeypatch):
     csv_path = tmp_path / "leads.csv"
     _write_csv(csv_path, rows)
     excl = tmp_path / "exclude.txt"
-    excl.write_text("client.test  # already a LazyChat merchant\n")
+    excl.write_text("client.test  # already a LazyChat merchant\nRongdhonu Fashion Ltd\n")
     monkeypatch.setattr(research, "EXCLUDE_TXT", excl)
     store = CsvStore(tmp_path / "store")
     assert research.import_research(store, CFG, csv_path) == 3
     leads = {l["company"]: l for l in store.leads()}
     r = leads["Rongdhonu"]
     assert r["country"] == "BD" and r["first_name"] == "Mina" and r["template"] == "message_automation"
-    assert r["status"] == "new" and "Messenger" in r["why_fit"]
+    assert r["status"] == "skipped"  # listed by name only in exclude.txt
     assert leads["Agency Mail"]["email"] == ""
     assert leads["Existing Client"]["status"] == "skipped"
     # running again adds nothing
@@ -326,3 +327,12 @@ def test_inactive_market_waits():
     l = lead(country="GB")
     enrich.enrich_lead(l, CFG, set(), use_ai=False)
     assert l["status"] == "later"
+
+
+def test_exclude_by_name():
+    names = {research.norm_name("Dazzline"), research.norm_name("Veyla Fragrance")}
+    assert research.name_blocked("Dazzline Ltd.", names)
+    assert research.name_blocked("The Veyla Fragrance", names)
+    assert research.name_blocked("dazzline", names)            # from website dazzline.com
+    assert not research.name_blocked("Dazz Shoes", names)
+    assert not research.name_blocked("Rongdhonu", names)

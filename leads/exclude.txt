@@ -1,3 +1,6 @@
-# Never cold-email these. One website domain or email per line. Lines after # are ignored.
-# Add every existing LazyChat merchant here (and anyone who asked not to be contacted).
-# example: dazzline.com
+# Never cold-email these. One per line: a business name, a website domain, or an email.
+# Lines after # are ignored. Add every existing LazyChat merchant here.
+# Examples:
+#   Dazzline
+#   veylafragrance.com
+#   owner@someshop.com

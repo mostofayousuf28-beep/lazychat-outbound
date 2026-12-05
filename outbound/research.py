@@ -7,6 +7,7 @@ and appends rows to leads/leads.csv in this repo. Every enrich run imports new r
 from __future__ import annotations
 
 import csv
+import re
 from pathlib import Path
 
 from .config import ROOT
@@ -53,16 +54,43 @@ def same_brand(email_domain: str, site_domain: str) -> bool:
     return a == b or (len(a) >= 5 and a in b) or (len(b) >= 5 and b in a)
 
 
-def excluded() -> set[str]:
-    """Existing LazyChat merchants and anyone else we must never cold-email (one domain/email per line)."""
+NAME_NOISE = {"ltd", "limited", "inc", "llc", "co", "company", "bd", "bangladesh", "official", "the",
+              "shop", "store", "online", "sdn", "bhd", "www", "com"}
+
+
+def norm_name(name: str) -> str:
+    """'Dazzline Ltd.' -> 'dazzline', 'The Veyla Fragrance' -> 'veylafragrance'."""
+    words = re.findall(r"[a-z0-9]+", (name or "").lower())
+    return "".join(w for w in words if w not in NAME_NOISE)
+
+
+def excluded() -> tuple[set[str], set[str]]:
+    """Existing LazyChat merchants and anyone we must never cold-email.
+    Each line of leads/exclude.txt can be a website domain, an email, or just the business name.
+    Returns (domains_and_emails, normalized_names)."""
     if not EXCLUDE_TXT.exists():
-        return set()
-    out = set()
+        return set(), set()
+    addrs, names = set(), set()
     for line in EXCLUDE_TXT.read_text(encoding="utf-8").splitlines():
-        line = line.split("#", 1)[0].strip().lower()
-        if line:
-            out.add(domain_of(line) if "@" not in line else line)
-    return out
+        line = line.split("#", 1)[0].strip()
+        if not line:
+            continue
+        if "@" in line:
+            addrs.add(line.lower())
+        elif "." in line and " " not in line:
+            addrs.add(domain_of(line))
+        else:
+            n = norm_name(line)
+            if len(n) >= 3:
+                names.add(n)
+    return addrs, names
+
+
+def name_blocked(company: str, names: set[str]) -> bool:
+    n = norm_name(company)
+    if not n:
+        return False
+    return any(n == x or (len(x) >= 5 and (x in n or n in x)) for x in names)
 
 
 def row_to_lead(row: dict) -> dict | None:
@@ -100,13 +128,17 @@ def read_csv(path: Path = LEADS_CSV) -> list[dict]:
 
 def import_research(store: BaseStore, cfg: dict, path: Path = LEADS_CSV) -> int:
     rows = read_csv(path)
-    block = excluded() | store.dnc()
+    addrs, names = excluded()
+    block = addrs | store.dnc()
     leads = []
     for row in rows:
         lead = row_to_lead(row)
         if not lead:
             continue
-        if domain_of(lead["website"]) in block or lead["email"] in block or domain_of(lead["email"]) in block:
+        site_dom = domain_of(lead["website"]) if lead["website"] else ""
+        if (site_dom and site_dom in block) or (lead["email"] and (lead["email"] in block
+                or domain_of(lead["email"]) in block)) or name_blocked(lead["company"], names) \
+                or (site_dom and name_blocked(site_dom.split(".")[0], names)):
             lead.update(status="skipped", notes="existing LazyChat merchant or do-not-contact")
         leads.append(lead)
     added = store.add_leads(leads)
