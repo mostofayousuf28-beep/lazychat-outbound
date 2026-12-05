@@ -1,0 +1,107 @@
+# LazyChat Outbound — main settings. Edit freely; every run reads this file.
+
+sender:
+  name: Mostofa
+  email: mostofa.lazychat@gmail.com      # must match the GMAIL_ADDRESS variable in GitHub
+  company: LazyChat
+  # Required by US anti-spam law (CAN-SPAM). Sending is blocked while this says TODO.
+  postal_address: "TODO: LazyChat Inc. registered US address"
+  timezone: Asia/Dhaka                   # used for the daily cap and the digest
+  drafts_folder: "[Gmail]/Drafts"        # Gmail drafts folder (English UI)
+
+sending:
+  start_date: 2026-12-14     # week 1 of the ramp starts on this date (nothing is sent before it)
+  ramp: [10, 20, 30]         # max emails per day in week 1, week 2, and from week 3 on
+  per_run_cap: 5             # max emails in a single hourly run
+  min_gap_seconds: [60, 150] # random pause between two sends
+  followup_days: [3, 7]      # step 2 goes 3 days after step 1, step 3 goes 7 days after step 2
+  max_words: 190             # body length limit for the pre-send check (footer excluded)
+  window: ["09:30", "12:00"] # recipient's local time
+  banned_phrases:
+    - "as an ai"
+    - "language model"
+    - "i hope this email finds you well"
+    - "guaranteed"
+    - "100%"
+    - "act now"
+    - "click here"
+    - "risk-free"
+    - "prompt"
+    - "instruction"
+
+# Only these countries are emailed. Leads from other countries wait with status "later"
+# and are picked up automatically when you add their code here.
+active_markets: [BD, MY, QA, US]
+
+# Country code -> how to reach people there
+markets:
+  BD:
+    timezone: Asia/Dhaka
+    workdays: [sun, mon, tue, wed, thu]
+    price_line: "Plans start at BDT 12,500 a month"
+  MY:
+    timezone: Asia/Kuala_Lumpur
+    workdays: [mon, tue, wed, thu, fri]
+    price_line: "Plans start at $99 a month"
+  QA:
+    timezone: Asia/Qatar
+    workdays: [sun, mon, tue, wed, thu]
+    price_line: "Plans start at $99 a month"
+  US:
+    timezone: America/New_York   # default; a lead's own timezone column wins
+    workdays: [mon, tue, wed, thu, fri]
+    price_line: "Plans start at $99 a month"
+  # ready to switch on later (add the code to active_markets)
+  AE:
+    timezone: Asia/Dubai
+    workdays: [mon, tue, wed, thu, fri]
+    price_line: "Plans start at $99 a month"
+  SA:
+    timezone: Asia/Riyadh
+    workdays: [sun, mon, tue, wed, thu]
+    price_line: "Plans start at $99 a month"
+  GB:   # UK: B2B cold email is allowed, but keep the opt-out line and honour it at once
+    timezone: Europe/London
+    workdays: [mon, tue, wed, thu, fri]
+    price_line: "Plans start at $99 a month"
+  CA:   # Canada (CASL): only email addresses the business publishes itself
+    timezone: America/Toronto
+    workdays: [mon, tue, wed, thu, fri]
+    price_line: "Plans start at $99 a month"
+  AU:   # Australia (Spam Act): only addresses the business publishes, about their business
+    timezone: Australia/Sydney
+    workdays: [mon, tue, wed, thu, fri]
+    price_line: "Plans start at $99 a month"
+
+# Which template a lead gets. Checked top to bottom; first match wins.
+routing:
+  service_keywords: [real estate, realty, property, properties, estate agent, travel, tour, tours,
+                     holiday, umrah, hajj, visa, education, academy, school, course, courses, coaching,
+                     tutor, tutoring, training, institute, learning, language school, university admission]
+  ecommerce_keywords: [shop, store, boutique, fashion, clothing, apparel, cosmetics, beauty, skincare,
+                       gadget, electronics, jewelry, jewellery, perfume, fragrance, f-commerce, ecommerce,
+                       e-commerce, online store, saree, hijab, bags, shoes, furniture, home decor, gift,
+                       food, beverage, snacks, chocolate, chocolatier, coffee, tea, honey, spices, bakery,
+                       sweets, organic, soap, gadget, gadgets, accessories, kitchen, homeware]
+  big_catalog_products: 200   # any store (Shopify, Woo, other platform or custom) at or above this -> dashboard_crm
+
+llm:
+  gemini_model: gemini-2.5-flash          # check aistudio.google.com for the current free model name
+  github_model: openai/gpt-4.1-mini       # fallback via GitHub Models (free, uses the Actions token)
+
+# Free business discovery from OpenStreetMap (service businesses mostly).
+discover:
+  per_city_limit: 40
+  cities:
+    - {name: Dhaka, country: BD, timezone: Asia/Dhaka}
+    - {name: Chattogram, country: BD, timezone: Asia/Dhaka}
+    - {name: Kuala Lumpur, country: MY, timezone: Asia/Kuala_Lumpur}
+    - {name: Doha, country: QA, timezone: Asia/Qatar}
+    - {name: Houston, country: US, timezone: America/Chicago}
+    - {name: Miami, country: US, timezone: America/New_York}
+    - {name: Austin, country: US, timezone: America/Chicago}
+    - {name: Los Angeles, country: US, timezone: America/Los_Angeles}
+  categories:
+    real estate: [[office, estate_agent]]
+    travel agency: [[shop, travel_agency], [office, travel_agent]]
+    education: [[amenity, language_school], [amenity, training], [office, educational_institution]]
