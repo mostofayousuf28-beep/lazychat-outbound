@@ -1,165 +1,164 @@
 # Never cold-email these. One per line: a business name, a website domain, or an email.
-# Lines after # are ignored. Add every existing LazyChat merchant here.
-# Examples:
-#   Aminex Limited
-#   Signature Tours & Travels
-#   Bikkhato Food
-#   Achar Villa
-#   Safollo Academy
-#   Baby Care Plus
-#   MovenTrip
-#   WaFi Lifestyle
-#   White Care
-#   Urban care
-#   Fiora
-#   Chapachondo
-#   Diffo
-#   Oak Craft's Shop
-#   M M Enterprise
-#   Safi health care
-#   Zaj Shop
-#   Thryve Sports Supplements
-#   OSCO Brand
-#   NittoNoton-নিত্য নতুন
-#   A Trip
-#   Chashiyana
-#   Amber IT Demo
-#   Stove BD's Shop
-#   Lazychat Support
-#   Oitijjyo
-#   iRepair Center
-#   Dubai Borka
-#   Stonerose
-#   Linear
-#   FoodArgonic
-#   Rubi Mart
-#   Discover Holidays LTD
-#   Express
-#   Rang Bangladesh
-#   PRIYO TOURS AND TRAVELS LTD
-#   DPL Accessories
-#   Amazan Textile
-#   Banabithi Eco Resort
-#   Bengal's Signature
-#   Appliance Heaven
-#   Olive Fashion
-#   Rimo interior architects
-#   Axiora GTM
-#   Hotel Marine Blue
-#   Elife Pro
-#   CartBee
-#   KacoGroup
-#   YASRA MOBILE BD
-#   Integrated Medicare Ltd.
-#   Sebate Sera
-#   TithyCo
-#   Tasfia meher
-#   VelVet Theory
-#   Streax Professional Bangladesh
-#   Vasmol Bangladesh
-#   Gripify
-#   জনকল্যাণ অলটারনেটিভ হেলথ সার্ভিস
-#   Illyanna
-#   Rofiq Store
-#   Tyzo
-#   BeBrainer Nursing School
-#   ULTIMEATE
-#   Orion Footwear Limited
-#   Roombed Design
-#   Tripology Tours Limited
-#   Tannix Leather
-#   LIRA IMPORT
-#   SMS Gadget
-#   HOSTOMELA
-#   House of Aura
-#   Platinum Group
-#   Oishani Creation
-#   Raiyanas
-#   Satata Karmakar Store
-#   FLY AHAD AVIATION
-#   Rasel Sports
-#   DutyFreeBD
-#   Shenjuti's Dream
-#   M Setara Trade International
-#   Chittagong Baking Mart
-#   Streax Bangladesh
-#   Dorbaa
-#   Joysan Yoga & Wellness Center
-#   kopangbd
-#   Glam Touch
-#   HF Food Service
-#   New Classic Fabrics
-#   Qucik-Shopbd
-#   Lazy Gadgets
-#   Pretty She
-#   Mystic Fashion
-#   Feeha
-#   Kahf Guard
-#   Prakritik
-#   Qawmi World
-#   Beacon Academy Bangladesh
-#   BuyAzz
-#   Super Tasty Food
-#   Nuport
-#   dapple
-#   Hello Sun
-#   Taupe Notch
-#   IDEALG
-#   Tops.bd
-#   Herbsswell
-#   SMM BD STORE
-#   hkshop.bd.comltd
-#   Isolation
-#   DayRio Bangladesh
-#   Discovery Tours & Logistic
-#   Ontik Technology
-#   Olipur - Food Products
-#   Nature By Arafat
-#   Ranga Ghor BD
-#   Jashori Food
-#   Khan,s Digital Emporium
-#   Air Force BASECAMP
-#   unevene
-#   Vesoji Care
-#   RNJBD
-#   Chandra Fashion
-#   Travel Architect
-#   Nagor Lifestyle
-#   DropShipping
-#   wEvolve
-#   Innoel Technology Limited
-#   Aman Cement
-#   Grameenalo solar project
-#   SkinCare By Shahzadi & Shehnaz
-#   Ekin
-#   Goo Gadget
-#   eCook Bangladesh
-#   OTECH Technologies
-#   MegaShop Ltd
-#   Oriental Beauty
-#   NovaCart
-#   HOLIDAY DESTINATION TRAVEL AND TOURISM LLC
-#   LazyChat Influencers
-#   Akashbari Holidays
-#   Qadar World
-#   VEYLA
-#   Kawaaii & Co.
-#   Hotel Star Plus
-#   Dazzline
-#   Ocean Lifestyle
-#   LUVIA Bangladesh
-#   Oporajita's Shop
-#   Bangalitrendz's Shop
-#   TAILG Bangladesh
-#   Rahian Hussain
-#   Saha Mistanno Bhander's Shop
-#   Mati ta
-#   Eziclick
-#   Dress Up Group
-#   LazyChat
-#   Jatra Biroti
-#   Fragrancia
-#   TV HUT
-#   Test Page 3
-#   A Shopping Page
-
+# Lines starting with # are ignored, so write names WITHOUT a # in front.
+# Examples (ignored):  # Dazzline   # veylafragrance.com   # owner@someshop.com
+Aminex Limited
+Signature Tours & Travels
+Bikkhato Food
+Achar Villa
+Safollo Academy
+Baby Care Plus
+MovenTrip
+WaFi Lifestyle
+White Care
+Urban care
+Fiora
+Chapachondo
+Diffo
+Oak Craft's Shop
+M M Enterprise
+Safi health care
+Zaj Shop
+Thryve Sports Supplements
+OSCO Brand
+NittoNoton-নিত্য নতুন
+A Trip
+Chashiyana
+Amber IT Demo
+Stove BD's Shop
+Lazychat Support
+Oitijjyo
+iRepair Center
+Dubai Borka
+Stonerose
+Linear
+FoodArgonic
+Rubi Mart
+Discover Holidays LTD
+Express
+Rang Bangladesh
+PRIYO TOURS AND TRAVELS LTD
+DPL Accessories
+Amazan Textile
+Banabithi Eco Resort
+Bengal's Signature
+Appliance Heaven
+Olive Fashion
+Rimo interior architects
+Axiora GTM
+Hotel Marine Blue
+Elife Pro
+CartBee
+KacoGroup
+YASRA MOBILE BD
+Integrated Medicare Ltd.
+Sebate Sera
+TithyCo
+Tasfia meher
+VelVet Theory
+Streax Professional Bangladesh
+Vasmol Bangladesh
+Gripify
+জনকল্যাণ অলটারনেটিভ হেলথ সার্ভিস
+Illyanna
+Rofiq Store
+Tyzo
+BeBrainer Nursing School
+ULTIMEATE
+Orion Footwear Limited
+Roombed Design
+Tripology Tours Limited
+Tannix Leather
+LIRA IMPORT
+SMS Gadget
+HOSTOMELA
+House of Aura
+Platinum Group
+Oishani Creation
+Raiyanas
+Satata Karmakar Store
+FLY AHAD AVIATION
+Rasel Sports
+DutyFreeBD
+Shenjuti's Dream
+M Setara Trade International
+Chittagong Baking Mart
+Streax Bangladesh
+Dorbaa
+Joysan Yoga & Wellness Center
+kopangbd
+Glam Touch
+HF Food Service
+New Classic Fabrics
+Qucik-Shopbd
+Lazy Gadgets
+Pretty She
+Mystic Fashion
+Feeha
+Kahf Guard
+Prakritik
+Qawmi World
+Beacon Academy Bangladesh
+BuyAzz
+Super Tasty Food
+Nuport
+dapple
+Hello Sun
+Taupe Notch
+IDEALG
+Tops.bd
+Herbsswell
+SMM BD STORE
+hkshop.bd.comltd
+Isolation
+DayRio Bangladesh
+Discovery Tours & Logistic
+Ontik Technology
+Olipur - Food Products
+Nature By Arafat
+Ranga Ghor BD
+Jashori Food
+Khan,s Digital Emporium
+Air Force BASECAMP
+unevene
+Vesoji Care
+RNJBD
+Chandra Fashion
+Travel Architect
+Nagor Lifestyle
+DropShipping
+wEvolve
+Innoel Technology Limited
+Aman Cement
+Grameenalo solar project
+SkinCare By Shahzadi & Shehnaz
+Ekin
+Goo Gadget
+eCook Bangladesh
+OTECH Technologies
+MegaShop Ltd
+Oriental Beauty
+NovaCart
+HOLIDAY DESTINATION TRAVEL AND TOURISM LLC
+LazyChat Influencers
+Akashbari Holidays
+Qadar World
+VEYLA
+Kawaaii & Co.
+Hotel Star Plus
+Dazzline
+Ocean Lifestyle
+LUVIA Bangladesh
+Oporajita's Shop
+Bangalitrendz's Shop
+TAILG Bangladesh
+Rahian Hussain
+Saha Mistanno Bhander's Shop
+Mati ta
+Eziclick
+Dress Up Group
+LazyChat
+Jatra Biroti
+Fragrancia
+TV HUT
+Test Page 3
+A Shopping Page

@@ -90,7 +90,8 @@ def name_blocked(company: str, names: set[str]) -> bool:
     n = norm_name(company)
     if not n:
         return False
-    return any(n == x or (len(x) >= 5 and (x in n or n in x)) for x in names)
+    # exact match always; "contains" only for longer names, so "Express" or "Fiora" don't block others
+    return any(n == x or (len(x) >= 8 and (x in n or n in x)) for x in names)
 
 
 def row_to_lead(row: dict) -> dict | None:
