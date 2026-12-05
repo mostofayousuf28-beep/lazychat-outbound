@@ -5,12 +5,12 @@ sender:
   email: mostofa.lazychat@gmail.com      # must match the GMAIL_ADDRESS variable in GitHub
   company: LazyChat
   # Required by US anti-spam law (CAN-SPAM). Sending is blocked while this says TODO.
-  postal_address: "TODO: LazyChat Inc. registered US address"
+  postal_address: "254 Chapman Rd, Ste 209, Newark, DE 19702"
   timezone: Asia/Dhaka                   # used for the daily cap and the digest
   drafts_folder: "[Gmail]/Drafts"        # Gmail drafts folder (English UI)
 
 sending:
-  start_date: 2026-12-14     # week 1 of the ramp starts on this date (nothing is sent before it)
+  start_date: 2026-12-07     # week 1 of the ramp starts on this date (nothing is sent before it)
   ramp: [10, 20, 30]         # max emails per day in week 1, week 2, and from week 3 on
   per_run_cap: 5             # max emails in a single hourly run
   min_gap_seconds: [60, 150] # random pause between two sends
