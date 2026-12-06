@@ -2,7 +2,7 @@ name: Send
 
 on:
   schedule:
-    - cron: "7 2-9,14-20 * * *"
+    - cron: "7 * * * *"   # every hour; a run outside office hours does nothing. GitHub often skips or delays scheduled runs, so more chances = fewer missed windows
   workflow_dispatch:
 
 permissions:
