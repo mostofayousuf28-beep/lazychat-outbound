@@ -1,6 +1,10 @@
 name: Import + enrich
 
 on:
+  # runs right after the daily research task pushes new leads (GitHub's own schedule can be hours late)
+  push:
+    branches: [main]
+    paths: [leads/leads.csv]
   schedule:
     - cron: "17 0 * * *"
   workflow_dispatch:

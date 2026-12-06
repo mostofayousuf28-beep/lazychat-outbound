@@ -128,7 +128,7 @@ To stop one lead, set its status to `done` in the sheet. To never email a compan
 | Workflow | When (Dhaka time) |
 |---|---|
 | Daily research (Claude scheduled task) | every day 5:37 am |
-| Import + enrich | every day 6:17 am |
+| Import + enrich | right after the research task pushes new leads (backup run 6:17 am) |
 | Discover | Mondays 7:23 am |
 | Send | hourly, only when it is 9:30–12:00 on a workday for the recipient (BD/QA Sun–Thu, MY/US Mon–Fri) |
 | Replies | every 3 hours |
