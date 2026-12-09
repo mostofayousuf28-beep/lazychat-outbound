@@ -1,22 +1,22 @@
-subject: a little help for {company_s} inbox
+subject: replying to {company_s} customers, even at midnight
 ---
 {greeting}
 
-{personal_line}
+Hope you and the team are doing well. How's business going at {company} these days?
 
-I know how it goes once the ads start working: the inbox fills up with "price?", "available?", product screenshots and voice notes, often late at night when no one is around to answer. Every one of those is someone who already wants to buy.
+If it's like most brands we talk to, the inbox is busier than ever: "price?", "available?", product screenshots and voice notes, often late at night when no one is around to reply. Each one is someone ready to buy, and a slow reply can quietly lose the sale.
 
-I'm Mostofa from LazyChat, and we built an AI sales assistant for exactly that moment. For {company}, it could:
+I'm Mostofa from LazyChat. We built an AI sales assistant for exactly that. For {company}, it could:
 
-• reply on Messenger, Instagram and WhatsApp day and night, in your customer's own language
-• recognise your products from a screenshot and answer voice notes
-• take the full order (name, address, phone) right in the chat and confirm it
-• gently follow up with people who asked but didn't buy
+- reply on Messenger, Instagram and WhatsApp 24/7, in your customer's language
+- recognise your products from a screenshot and answer voice notes
+- take the full order (name, address, phone) right in the chat
+- gently follow up with people who asked but didn't buy
 
-You teach it by chatting with it, like training a new team member, and your team can step in on any conversation.
+Your team can step in on any chat whenever they like.
 
-Would you be open to a short call? I'd love to show you how it would handle your own messages.
+If you're open to it, I'd love to show you how it handles your real messages on a quick 15-minute call.
 
-Warmly,
+Warm regards,
 Mostofa
-LazyChat
+LazyChat | lazychat.io

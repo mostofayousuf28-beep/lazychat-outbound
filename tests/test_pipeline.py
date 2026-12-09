@@ -105,8 +105,8 @@ def test_checks_block_bad_emails():
 
 def test_followup_subject_and_possessive():
     l = lead(company="Skyline Tours", subject="")
-    assert compose(l, 2, CFG)["subject"] == "Re: a little help for Skyline Tours' inbox"
-    assert "Rongdhonu Fashion's inbox" in compose(lead(), 1, CFG)["subject"]
+    assert compose(l, 2, CFG)["subject"] == "Re: replying to Skyline Tours' customers, even at midnight"
+    assert "Rongdhonu Fashion's customers" in compose(lead(), 1, CFG)["subject"]
 
 
 def test_greeting_fallbacks():
@@ -144,7 +144,7 @@ def test_dry_run_sends_nothing_and_counts(tmp_path, monkeypatch, capsys):
     sender.run(store, CFG, now=datetime(2026, 12, 20, 4, 0, tzinfo=timezone.utc))
     store.flush()
     out = capsys.readouterr().out
-    assert "Subject: a little help for Rongdhonu Fashion's inbox" in out
+    assert "Subject: replying to Rongdhonu Fashion's customers, even at midnight" in out
     assert store.leads()[0]["status"] == "ready"  # dry run does not advance the lead
     assert sender.sent_today(store, CFG, datetime(2026, 12, 20, 4, 0, tzinfo=timezone.utc)) == 0
 
