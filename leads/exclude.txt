@@ -162,3 +162,8 @@ Fragrancia
 TV HUT
 Test Page 3
 A Shopping Page
+
+# big brands picked up by the first Gemini finder test runs (12 Dec 2026) - not LazyChat targets
+shajgoj.com
+lubnanbd.com
+shwapno.com

@@ -102,7 +102,8 @@ class BaseStore:
         raise NotImplementedError
 
     def dnc(self) -> set[str]:
-        return {r["value"].strip().lower() for r in self.dnc_rows() if r.get("value")}
+        from .research import excluded  # leads/exclude.txt is never contacted either
+        return {r["value"].strip().lower() for r in self.dnc_rows() if r.get("value")} | excluded()[0]
 
     def add_dnc(self, value: str, reason: str) -> None:
         raise NotImplementedError
