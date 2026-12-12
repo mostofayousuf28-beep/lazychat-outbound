@@ -49,7 +49,8 @@ PLAN = {
 # sites that are never a business's own website
 NOT_OWN_SITE = ("facebook.com", "instagram.com", "tiktok.com", "daraz.", "amazon.", "etsy.com", "ebay.",
                 "linktr.ee", "wa.me", "whatsapp.com", "google.com", "youtube.com", "shopee.", "lazada.",
-                "yelp.com", "linkedin.com", "x.com", "twitter.com", "pinterest.", "talabat.", "foodpanda.")
+                "yelp.com", "linkedin.com", "x.com", "twitter.com", "pinterest.", "talabat.", "foodpanda.",
+                "bikroy.", "wikipedia.", "tripadvisor.", "reddit.", "quora.", "medium.com", "glassdoor.")
 
 SEARCH_PROMPT = """Use Google Search to find {n} real, currently active, small or mid-size {kind} in {place}
 in the niche "{niche}".
@@ -78,6 +79,59 @@ FIT_SERVICE = ("  - get customer enquiries on WhatsApp, Messenger or a website f
                "  - are visibly active now.")
 
 
+QUERY_PROMPT = """Write 4 different web search queries (English, plus Bangla or Malay where it helps) that would
+find small or mid-size {kind} in {place} in the niche "{niche}" that sell or take enquiries through WhatsApp,
+Messenger or their own website. Vary the wording; include words like "order on WhatsApp", "shop online",
+"contact us", the city name. Answer with ONLY a JSON array of strings."""
+
+PICK_PROMPT = """Below are real web search results. Pick up to 8 DIFFERENT small or mid-size {kind} in {place}
+in the niche "{niche}" that have their OWN website in these results.
+
+Prefer businesses that:
+{fit}
+Skip: big corporations and household names, nationwide chains, marketplaces and directories (Daraz, Amazon,
+Shopee, Bikroy, Yelp, lists of "top 10"), news/blog articles, and agencies selling to other businesses.
+Do NOT include any of these (already contacted): {skip}
+Use ONLY businesses and URLs that appear in the results below. Never invent a URL.
+
+Results:
+{results}
+
+Answer with ONLY a JSON array, no other text, like:
+[{{"business": "...", "website": "https://their-own-domain/", "city": "...", "instagram": "", "facebook": "",
+   "why_fit": "one sentence from what the result says"}}]"""
+
+
+def web_search(query: str, session: requests.Session, n: int = 10) -> list[dict]:
+    """Free web search via DuckDuckGo's HTML page (no key). Returns [{title, url, snippet}]."""
+    try:
+        r = session.post("https://html.duckduckgo.com/html/", data={"q": query, "kl": ""},
+                         headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                                  "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"}, timeout=20)
+    except requests.RequestException:
+        return []
+    if r.status_code != 200:
+        return []
+    soup = BeautifulSoup(r.text, "html.parser")
+    out = []
+    for res in soup.select(".result"):
+        a = res.select_one("a.result__a")
+        if not a:
+            continue
+        href = a.get("href", "")
+        m = re.search(r"uddg=([^&]+)", href)
+        if m:
+            href = requests.utils.unquote(m.group(1))
+        if not href.startswith("http") or "duckduckgo.com" in href:
+            continue
+        snip = res.select_one(".result__snippet")
+        out.append({"title": a.get_text(" ", strip=True), "url": href,
+                    "snippet": snip.get_text(" ", strip=True) if snip else ""})
+        if len(out) >= n:
+            break
+    return out
+
+
 def today_dhaka() -> str:
     return dt.datetime.now(ZoneInfo("Asia/Dhaka")).date().isoformat()
 
@@ -99,7 +153,7 @@ def _call(model: str, prompt: str, key: str, grounded: bool) -> requests.Respons
 _working: list = []  # (model, grounded) that worked last time, tried first
 
 
-def gemini_search(prompt: str, cfg: dict) -> str:
+def gemini_search(prompt: str, cfg: dict, plain: bool = False) -> str:
     """Grounded with Google Search when the free tier allows it; otherwise the model's own knowledge.
     Either way every suggested website is opened and checked by check_site(), so nothing unverified
     gets in."""
@@ -107,13 +161,14 @@ def gemini_search(prompt: str, cfg: dict) -> str:
     if not key:
         raise RuntimeError("GEMINI_API_KEY not set")
     models = cfg.get("llm", {}).get("search_models") or SEARCH_MODELS
-    combos = _working + [(m, g) for g in (True, False) for m in models if (m, g) not in _working]
+    combos = ([(m, False) for m in models] if plain else
+              _working + [(m, g) for g in (True, False) for m in models if (m, g) not in _working])
     errors = []
     for model, grounded in combos:
         for attempt in range(2):
             r = _call(model, prompt, key, grounded)
             if r.status_code == 200:
-                if (model, grounded) not in _working:
+                if not plain and (model, grounded) not in _working:
                     _working.insert(0, (model, grounded))
                     print(f"  (using {model}, google search {'on' if grounded else 'off'})")
                 try:
@@ -250,14 +305,35 @@ def run(cfg: dict, target: int | None = None) -> list[dict]:
         for attempt in range(3):  # up to 3 Gemini searches per slot
             place = f"{city}, {country}" if attempt < 2 else country
             skip = ", ".join(recent[-60:] + [r["business"] for r in new_rows]) or "none"
-            prompt = SEARCH_PROMPT.format(
-                n=8, kind="product brands / online shops" if kind == "product" else "service businesses",
-                place=place, niche=niche, fit=FIT_PRODUCT if kind == "product" else FIT_SERVICE, skip=skip)
+            kind_txt = "product brands / online shops" if kind == "product" else "service businesses"
+            fit = FIT_PRODUCT if kind == "product" else FIT_SERVICE
+            cands = []
             try:
-                cands = parse_candidates(gemini_search(prompt, cfg))
-            except RuntimeError as e:
-                print(f"  ! {e}")
-                cands = []
+                queries = [q for q in json.loads(re.search(r"\[.*\]", gemini_search(
+                    QUERY_PROMPT.format(kind=kind_txt, place=place, niche=niche), cfg, plain=True), re.S).group(0))
+                           if isinstance(q, str)][:4]
+            except (RuntimeError, AttributeError, json.JSONDecodeError):
+                queries = [f"{niche} online shop {place} whatsapp order" if kind == "product"
+                           else f"{niche} agency {place} contact"]
+            results = []
+            for q in queries:
+                results += web_search(q, session)
+                time.sleep(2)
+            results = [x for x in results if not any(b in x["url"].lower() for b in NOT_OWN_SITE)]
+            if results:
+                listing = "\n".join(f"- {x['title']} | {x['url']} | {x['snippet'][:200]}" for x in results[:30])
+                try:
+                    cands = parse_candidates(gemini_search(PICK_PROMPT.format(
+                        kind=kind_txt, place=place, niche=niche, fit=fit, skip=skip, results=listing), cfg, plain=True))
+                except RuntimeError as e:
+                    print(f"  ! {e}")
+            else:
+                print("  (web search gave nothing; asking Gemini directly)")
+                try:
+                    cands = parse_candidates(gemini_search(SEARCH_PROMPT.format(
+                        n=8, kind=kind_txt, place=place, niche=niche, fit=fit, skip=skip), cfg))
+                except RuntimeError as e:
+                    print(f"  ! {e}")
             print(f"[{country} / {niche} / {place}] {len(cands)} candidates")
             for c in cands:
                 biz, site = (c.get("business") or "").strip(), (c.get("website") or "").strip()
