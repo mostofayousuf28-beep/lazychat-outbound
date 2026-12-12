@@ -84,29 +84,51 @@ def today_dhaka() -> str:
 
 # ---------------------------------------------------------------- Gemini with Google Search
 
+SEARCH_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"]
+
+
+def _call(model: str, prompt: str, key: str, grounded: bool) -> requests.Response:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0.9, "maxOutputTokens": 4000}}
+    if grounded:
+        body["tools"] = [{"google_search": {}}]
+    return requests.post(url, json=body, headers={"x-goog-api-key": key}, timeout=120)
+
+
+_working: list = []  # (model, grounded) that worked last time, tried first
+
+
 def gemini_search(prompt: str, cfg: dict) -> str:
+    """Grounded with Google Search when the free tier allows it; otherwise the model's own knowledge.
+    Either way every suggested website is opened and checked by check_site(), so nothing unverified
+    gets in."""
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
         raise RuntimeError("GEMINI_API_KEY not set")
-    model = cfg.get("llm", {}).get("gemini_search_model") or cfg.get("llm", {}).get("gemini_model",
-                                                                                      "gemini-2.5-flash")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "tools": [{"google_search": {}}],
-            "generationConfig": {"temperature": 0.9, "maxOutputTokens": 4000}}
-    for attempt in range(3):
-        r = requests.post(url, json=body, headers={"x-goog-api-key": key}, timeout=120)
-        if r.status_code == 200:
-            data = r.json()
-            try:
-                return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
-            except (KeyError, IndexError):
-                return ""
-        if r.status_code in (429, 500, 503):
-            time.sleep(30 * (attempt + 1))
-            continue
-        raise RuntimeError(f"Gemini {r.status_code}: {r.text[:300]}")
-    raise RuntimeError("Gemini rate-limited three times")
+    models = cfg.get("llm", {}).get("search_models") or SEARCH_MODELS
+    combos = _working + [(m, g) for g in (True, False) for m in models if (m, g) not in _working]
+    errors = []
+    for model, grounded in combos:
+        for attempt in range(2):
+            r = _call(model, prompt, key, grounded)
+            if r.status_code == 200:
+                if (model, grounded) not in _working:
+                    _working.insert(0, (model, grounded))
+                    print(f"  (using {model}, google search {'on' if grounded else 'off'})")
+                try:
+                    return "".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"])
+                except (KeyError, IndexError):
+                    return ""
+            if r.status_code in (500, 503) or (r.status_code == 429 and attempt == 0
+                                                and "free" not in r.text.lower()):
+                time.sleep(30)
+                continue
+            errors.append(f"{model}/{'search' if grounded else 'plain'} {r.status_code}: {r.text[:120]}")
+            if (model, grounded) in _working:
+                _working.remove((model, grounded))
+            break
+    raise RuntimeError(" | ".join(errors))
 
 
 def parse_candidates(text: str) -> list[dict]:
