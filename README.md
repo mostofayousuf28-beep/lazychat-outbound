@@ -56,6 +56,9 @@ Follow-ups go in the same Gmail thread.
    `leads/daily/<date>.md` and starts "Import + enrich". No Claude usage. (The older Claude scheduled task
    instructions are kept in `leads/RESEARCH_TASK.md`.) Run it by hand from the Actions tab; the optional
    `count` input fills only that many slots.
+   **Needs the `TAVILY_API_KEY` secret** (free at tavily.com, 1,000 searches a month, no card): Gemini's free
+   tier can't use Google Search, so Tavily supplies real search results and Gemini only picks from them.
+   Without the key the scheduled run does nothing (a manual run still works, with weaker picks).
 2. **OpenStreetMap (extra).** The weekly Discover workflow adds service businesses with a website.
 
 At 6:17 the "Import + enrich" workflow copies new rows from `leads/leads.csv` into the Leads tab of the

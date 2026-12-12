@@ -102,8 +102,30 @@ Answer with ONLY a JSON array, no other text, like:
    "why_fit": "one sentence from what the result says"}}]"""
 
 
+_tavily_calls = 0
+TAVILY_CAP = 40  # per run; 1,000 free credits a month ~ 32 a day
+
+
 def web_search(query: str, session: requests.Session, n: int = 10) -> list[dict]:
-    """Free web search via DuckDuckGo's HTML page (no key). Returns [{title, url, snippet}]."""
+    """Real web results: Tavily (free 1,000 searches/month, TAVILY_API_KEY) or, without a key,
+    DuckDuckGo's HTML page (often blocked on GitHub runners). Returns [{title, url, snippet}]."""
+    global _tavily_calls
+    key = os.environ.get("TAVILY_API_KEY", "").strip()
+    if key:
+        if _tavily_calls >= TAVILY_CAP:
+            return []
+        _tavily_calls += 1
+        try:
+            r = session.post("https://api.tavily.com/search", timeout=30,
+                             headers={"Authorization": f"Bearer {key}"},
+                             json={"query": query, "max_results": n, "search_depth": "basic"})
+            if r.status_code == 200:
+                return [{"title": x.get("title", ""), "url": x.get("url", ""), "snippet": x.get("content", "")}
+                        for x in r.json().get("results", [])]
+            print(f"  ! Tavily {r.status_code}: {r.text[:150]}")
+        except requests.RequestException as e:
+            print(f"  ! Tavily: {e}")
+        return []
     try:
         r = session.post("https://html.duckduckgo.com/html/", data={"q": query, "kl": ""},
                          headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -288,6 +310,10 @@ def build_slots(day: dt.date) -> list[tuple[str, str, str, str]]:
 
 
 def run(cfg: dict, target: int | None = None) -> list[dict]:
+    if not os.environ.get("TAVILY_API_KEY") and os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+        # without real search results Gemini mostly suggests big, well-known brands: don't auto-add those
+        print("TAVILY_API_KEY is not set, so the scheduled run is skipped (run it by hand to test).")
+        return []
     day = dt.date.fromisoformat(today_dhaka())
     rows = read_csv(LEADS_CSV)
     domains, emails, names = known_sets(rows)
@@ -302,7 +328,7 @@ def run(cfg: dict, target: int | None = None) -> list[dict]:
 
     for country, city, niche, kind in slots:
         got = None
-        for attempt in range(3):  # up to 3 Gemini searches per slot
+        for attempt in range(2 if os.environ.get("TAVILY_API_KEY") else 3):  # searches per slot
             place = f"{city}, {country}" if attempt < 2 else country
             skip = ", ".join(recent[-60:] + [r["business"] for r in new_rows]) or "none"
             kind_txt = "product brands / online shops" if kind == "product" else "service businesses"
@@ -311,7 +337,7 @@ def run(cfg: dict, target: int | None = None) -> list[dict]:
             try:
                 queries = [q for q in json.loads(re.search(r"\[.*\]", gemini_search(
                     QUERY_PROMPT.format(kind=kind_txt, place=place, niche=niche), cfg, plain=True), re.S).group(0))
-                           if isinstance(q, str)][:4]
+                           if isinstance(q, str)][:2 if os.environ.get("TAVILY_API_KEY") else 4]
             except (RuntimeError, AttributeError, json.JSONDecodeError):
                 queries = [f"{niche} online shop {place} whatsapp order" if kind == "product"
                            else f"{niche} agency {place} contact"]
