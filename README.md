@@ -47,11 +47,15 @@ Follow-ups go in the same Gmail thread.
 
 ## Where the leads come from
 
-1. **Daily research (main source).** Every morning at 5:37 (Dhaka) a Claude scheduled task finds
-   **15 new businesses** (5 Bangladesh, 5 USA, 3 Malaysia, 2 Qatar; about 10 product sellers and 5 service
-   businesses). It checks each website, records only an email it actually saw (and the page where it saw it),
-   writes a personal opening line, and commits the rows to `leads/leads.csv` plus a readable
-   `leads/daily/<date>.md`. The task's full instructions are in `leads/RESEARCH_TASK.md`.
+1. **Daily research (main source).** Every morning at 5:37 (Dhaka) the "Find leads (Gemini)" workflow
+   (`python -m outbound find`) looks for **15 new businesses** (5 Bangladesh, 5 USA, 3 Malaysia, 2 Qatar;
+   about 10 product sellers and 5 service businesses) with the Gemini free tier + Google Search. Gemini only
+   suggests businesses: the script itself opens each website and keeps a lead only when it finds a public
+   email on that site (stored with the page in `email_seen_on`), skipping anything already in
+   `leads/leads.csv`, `leads/exclude.txt`, or with a LazyChat widget. It commits the rows plus
+   `leads/daily/<date>.md` and starts "Import + enrich". No Claude usage. (The older Claude scheduled task
+   instructions are kept in `leads/RESEARCH_TASK.md`.) Run it by hand from the Actions tab; the optional
+   `count` input fills only that many slots.
 2. **OpenStreetMap (extra).** The weekly Discover workflow adds service businesses with a website.
 
 At 6:17 the "Import + enrich" workflow copies new rows from `leads/leads.csv` into the Leads tab of the

@@ -1,0 +1,45 @@
+name: Find leads (Gemini)
+
+on:
+  schedule:
+    - cron: "37 23 * * *"   # 5:37 am Dhaka
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "How many slots to fill (blank = the full 15)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: find-leads
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m outbound find ${{ github.event.inputs.count }}
+      - name: Commit new leads
+        run: |
+          if git diff --quiet -- leads/; then echo "No new leads"; exit 0; fi
+          git config user.name "lead-finder"
+          git config user.email "lead-finder@users.noreply.github.com"
+          git add leads/leads.csv leads/daily/
+          git commit -m "Add LazyChat leads for $(TZ=Asia/Dhaka date +%F) (Gemini finder)"
+          for i in 1 2 3 4; do git pull --rebase && git push && break; sleep 10; done
+          # pushes made with the Actions token don't start other workflows, so start enrich directly
+          gh workflow run enrich.yml --ref main

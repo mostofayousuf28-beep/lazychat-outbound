@@ -1,5 +1,6 @@
 """python -m outbound <command>
 
+  find       find new leads with Gemini + Google Search (adds to leads/leads.csv)
   import     add new rows from leads/leads.csv (written by the daily research task)
   discover   find service businesses on OpenStreetMap
   enrich     read websites, find emails and signals, pick template, write opening line
@@ -14,7 +15,7 @@ from __future__ import annotations
 import sys
 from collections import Counter
 
-from . import digest, discover, enrich, replies, research, sender
+from . import digest, discover, enrich, find, replies, research, sender
 from .compose import compose
 from .checks import check
 from .config import load_config
@@ -27,6 +28,9 @@ def main(argv: list[str]) -> int:
         return 0
     cmd, args = argv[0], argv[1:]
     cfg = load_config()
+    if cmd == "find":  # works on leads/leads.csv only; no sheet needed
+        find.run(cfg, target=int(args[0]) if args else None)
+        return 0
     store = open_store()
     try:
         if cmd == "import":
